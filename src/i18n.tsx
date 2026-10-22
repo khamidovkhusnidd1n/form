@@ -4,6 +4,16 @@ export type Language = 'uz' | 'ru' | 'en';
 
 export const translations = {
   uz: {
+    'apply.noOpenEvents': 'Hozirda ariza qabul qilinayotgan faol tadbirlar mavjud emas.',
+    'apply.eventClosed': 'Ushbu tadbirga ariza qabul qilish muddati yakunlangan yoki qabul yopilgan.',
+    'apply.eventClosedDesc': 'Tadbirga ariza topshirish muddati yakunlangan. Iltimos, boshqa mavjud tadbirlarni ko\'ring.',
+    'apply.viewOtherEvents': 'Boshqa tadbirlarni ko\'rish',
+    'eventsAdmin.colRegistration': 'Qabul holati',
+    'eventsAdmin.regActive': 'Faol (Qabul ochiq)',
+    'eventsAdmin.regPassive': 'Nofaol (Yopiq)',
+    'eventsAdmin.deadlinePassed': 'Muddati o\'tgan',
+    'eventsAdmin.toggleSuccess': 'Tadbir qabul holati muvaffaqiyatli o\'zgartirildi',
+
     // Navigation
     'nav.home': 'Bosh sahifa',
     'nav.events': 'Tadbirlar',
@@ -320,6 +330,16 @@ export const translations = {
     'cabinet.understood': 'Tushundim',
   },
 en: {
+    'apply.noOpenEvents': 'There are currently no active events open for application.',
+    'apply.eventClosed': 'The application deadline for this event has passed or registration is closed.',
+    'apply.eventClosedDesc': 'The deadline for this event has passed. Please explore other available events.',
+    'apply.viewOtherEvents': 'View Other Events',
+    'eventsAdmin.colRegistration': 'Registration',
+    'eventsAdmin.regActive': 'Active (Open)',
+    'eventsAdmin.regPassive': 'Inactive (Closed)',
+    'eventsAdmin.deadlinePassed': 'Deadline Passed',
+    'eventsAdmin.toggleSuccess': 'Event registration status updated successfully',
+
     // Navigation
     'nav.home': 'Home',
     'nav.events': 'Events',
@@ -634,6 +654,16 @@ en: {
     'cabinet.understood': 'Understood',
   },
 ru: {
+    'apply.noOpenEvents': 'В настоящее время нет активных мероприятий для подачи заявок.',
+    'apply.eventClosed': 'Срок подачи заявок на это мероприятие истек или прием закрыт.',
+    'apply.eventClosedDesc': 'Срок приема заявок на это мероприятие завершен. Пожалуйста, ознакомьтесь с другими мероприятиями.',
+    'apply.viewOtherEvents': 'Посмотреть другие мероприятия',
+    'eventsAdmin.colRegistration': 'Прием заявок',
+    'eventsAdmin.regActive': 'Активно (Открыт)',
+    'eventsAdmin.regPassive': 'Неактивно (Закрыт)',
+    'eventsAdmin.deadlinePassed': 'Срок истек',
+    'eventsAdmin.toggleSuccess': 'Статус приема заявок успешно обновлен',
+
     // Navigation
     'nav.home': 'Главная',
     'nav.events': 'Мероприятия',

@@ -2,15 +2,15 @@ import { useState, useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod/v4';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle, User, Building, FileText, Upload, ChevronRight, ChevronLeft } from 'lucide-react';
+import { CheckCircle, User, Building, FileText, Upload, ChevronRight, ChevronLeft, Clock, AlertTriangle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Input from '../../components/ui/Input';
 import Select from '../../components/ui/Select';
 import Textarea from '../../components/ui/Textarea';
 import Button from '../../components/ui/Button';
-import { getLocalizedRegions, generateApplicationId } from '../../lib/utils';
+import { getLocalizedRegions, generateApplicationId, isEventRegistrationOpen, formatDate } from '../../lib/utils';
 import { useTranslation } from '../../i18n';
 import { useAuth } from '../../store/authStore';
 import AuthModal from '../../components/auth/AuthModal';
@@ -46,6 +46,13 @@ export default function ApplicationFormPage() {
     setCaptchaNum1(Math.floor(Math.random() * 10) + 1);
     setCaptchaNum2(Math.floor(Math.random() * 10) + 1);
   }, []);
+
+  const queryEventId = searchParams.get('event');
+  const targetEvent = queryEventId ? events.find(e => e.id.toString() === queryEventId) : null;
+  const isTargetEventClosed = targetEvent ? !isEventRegistrationOpen(targetEvent) : false;
+
+  const openEvents = useMemo(() => events.filter(isEventRegistrationOpen), [events]);
+  const hasNoOpenEvents = events.length > 0 && openEvents.length === 0;
 
   const localizedRegions = useMemo(() => getLocalizedRegions(language), [language]);
 
@@ -127,7 +134,16 @@ export default function ApplicationFormPage() {
       }
     }
     
-    if (valid) setStep(s => Math.min(s + 1, 4));
+    if (valid) {
+      if (step === 3) {
+        const selectedEvt = events.find(e => e.id.toString() === watch('eventId'));
+        if (selectedEvt && !isEventRegistrationOpen(selectedEvt)) {
+          toast.error(t('apply.eventClosed'));
+          return;
+        }
+      }
+      setStep(s => Math.min(s + 1, 4));
+    }
   };
 
   const onSubmit = async (data: FormData) => {
@@ -249,6 +265,62 @@ export default function ApplicationFormPage() {
             <Button variant="ghost" onClick={() => { setSuccessId(null); setStep(1); }} className="w-full justify-center">
               {t('apply.newAppBtn')}
             </Button>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
+  if (isTargetEventClosed && targetEvent) {
+    const translatedTarget = getTranslatedContent(targetEvent, language);
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="bg-white rounded-3xl border border-slate-200 shadow-xl p-8 sm:p-10 max-w-lg w-full text-center"
+        >
+          <div className="w-16 h-16 rounded-2xl bg-amber-100 flex items-center justify-center mx-auto mb-5 text-amber-600">
+            <Clock className="w-8 h-8" />
+          </div>
+          <h2 className="font-display text-2xl font-bold text-slate-800 mb-2">{t('apply.eventClosed')}</h2>
+          <p className="text-slate-600 text-sm mb-4 font-medium">"{translatedTarget.title}"</p>
+          <div className="bg-amber-50 rounded-2xl p-4 text-xs text-amber-800 mb-6 border border-amber-200/60 leading-relaxed">
+            {t('events.registrationDeadline')}: <span className="font-semibold">{formatDate(targetEvent.registrationDeadline, language)}</span>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Link to="/events" className="flex-1">
+              <Button variant="outline" className="w-full justify-center">{t('apply.viewOtherEvents')}</Button>
+            </Link>
+            <Link to="/" className="flex-1">
+              <Button className="w-full justify-center">{t('common.home', 'Bosh sahifa')}</Button>
+            </Link>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
+  if (hasNoOpenEvents) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="bg-white rounded-3xl border border-slate-200 shadow-xl p-8 sm:p-10 max-w-lg w-full text-center"
+        >
+          <div className="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto mb-5 text-slate-500">
+            <Clock className="w-8 h-8" />
+          </div>
+          <h2 className="font-display text-2xl font-bold text-slate-800 mb-2">{t('apply.noOpenEvents')}</h2>
+          <p className="text-slate-500 text-sm mb-6 leading-relaxed">{t('apply.eventClosedDesc')}</p>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Link to="/events" className="flex-1">
+              <Button variant="outline" className="w-full justify-center">{t('apply.viewOtherEvents')}</Button>
+            </Link>
+            <Link to="/" className="flex-1">
+              <Button className="w-full justify-center">{t('common.home', 'Bosh sahifa')}</Button>
+            </Link>
           </div>
         </motion.div>
       </div>
@@ -385,13 +457,10 @@ export default function ApplicationFormPage() {
                     {...register('eventId')}
                     error={errors.eventId?.message}
                     placeholder={t('apply.eventPlaceholder')}
-                    options={events
-                      .filter(e => e.registrationEnabled)
-                      .map(e => {
-                        const translated = getTranslatedContent(e, language);
-                        return { value: e.id.toString(), label: translated.title };
-                      })
-                    }
+                    options={openEvents.map(e => {
+                      const translated = getTranslatedContent(e, language);
+                      return { value: e.id.toString(), label: translated.title };
+                    })}
                     required
                   />
 

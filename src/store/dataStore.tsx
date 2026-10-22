@@ -4,6 +4,7 @@ import { MOCK_EVENTS, MOCK_FAQS, MOCK_APPLICATIONS } from '../lib/mockData';
 import { apiClient } from '../api/client';
 import { getStoredAuth, useAuthStore } from './authStore';
 import toast from 'react-hot-toast';
+import { isEventRegistrationOpen } from '../lib/utils';
 
 const STORAGE_KEYS = {
   EVENTS: 'centr_form_events_v2',
@@ -51,6 +52,7 @@ export function transformEvent(item: any): Event {
     programPdfUrl: item.program_pdf_url ?? item.programPdfUrl,
     participantLimit: item.participant_limit ?? item.participantLimit,
     registrationEnabled: item.registration_enabled ?? item.registrationEnabled ?? true,
+    isRegistrationOpen: item.is_registration_open ?? item.isRegistrationOpen,
     applicationsCount: item.applications_count ?? item.applicationsCount ?? 0,
     createdAt: item.created_at ?? item.createdAt ?? '',
     targetAudience: item.target_audience ?? item.targetAudience ?? '',
@@ -126,6 +128,7 @@ interface DataContextType {
   addEvent: (event: Event) => Promise<void>;
   updateEvent: (event: Event) => Promise<void>;
   deleteEvent: (id: number) => Promise<void>;
+  toggleEventRegistration?: (eventId: number, enabled: boolean) => Promise<void>;
   addFaq: (faq: FAQ) => void;
   updateFaq: (faq: FAQ) => void;
   deleteFaq: (id: number) => void;
@@ -361,6 +364,30 @@ export function DataProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const toggleEventRegistration = async (eventId: number, enabled: boolean) => {
+    setEvents((prev) =>
+      prev.map((item) =>
+        item.id === eventId
+          ? {
+              ...item,
+              registrationEnabled: enabled,
+              isRegistrationOpen: enabled && isEventRegistrationOpen({ ...item, registrationEnabled: enabled }),
+            }
+          : item
+      )
+    );
+    try {
+      await apiClient.patch(`/events/admin/${eventId}/`, {
+        registration_enabled: enabled,
+      });
+      await fetchEvents();
+    } catch (err: any) {
+      console.error('Failed to toggle event registration:', err);
+      await fetchEvents();
+      throw err;
+    }
+  };
+
   const deleteEvent = async (id: number) => {
     const previousEvents = [...events];
     setEvents((prev) => prev.filter((item) => item.id !== id));
@@ -539,6 +566,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
         addEvent,
         updateEvent,
         deleteEvent,
+        toggleEventRegistration,
         addFaq,
         updateFaq,
         deleteFaq,

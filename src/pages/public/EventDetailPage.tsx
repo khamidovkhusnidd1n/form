@@ -2,7 +2,7 @@ import { useParams, Link } from 'react-router-dom';
 import { Calendar, MapPin, Users, Clock, ArrowRight, Download, ChevronLeft, Monitor, Building2, Layers } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import { EventStatusBadge, EventTypeBadge } from '../../components/ui/Badge';
-import { formatDate } from '../../lib/utils';
+import { formatDate, isEventRegistrationOpen } from '../../lib/utils';
 import { useTranslation } from '../../i18n';
 import { useData } from '../../store/dataStore';
 import { getTranslatedContent } from '../../lib/translationService';
@@ -104,15 +104,21 @@ export default function EventDetailPage() {
             </div>
 
             <div className="space-y-3">
-              {event.registrationEnabled ? (
+              {rawEvent && isEventRegistrationOpen(rawEvent) ? (
                 <Link to={`/apply?event=${event.id}`} className="block">
                   <Button className="w-full justify-center" size="lg">
                     {t('home.apply')} <ArrowRight className="w-4 h-4" />
                   </Button>
                 </Link>
               ) : (
-                <div className="bg-slate-100 rounded-xl p-4 text-center text-sm text-slate-500">
-                  {t('events.regClosed')}
+                <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 text-center shadow-sm">
+                  <div className="flex items-center justify-center gap-2 text-amber-800 font-semibold text-sm mb-1">
+                    <Clock className="w-4 h-4 text-amber-600" />
+                    {t('events.regClosed')}
+                  </div>
+                  <p className="text-xs text-amber-700/80">
+                    {t('events.deadline')}: {formatDate(event.registrationDeadline, language)}
+                  </p>
                 </div>
               )}
               {event.programPdfUrl && (

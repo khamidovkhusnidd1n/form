@@ -43,6 +43,7 @@ export interface Event {
   programPdfUrl?: string;
   participantLimit?: number;
   registrationEnabled: boolean;
+  isRegistrationOpen?: boolean;
   applicationsCount: number;
   createdAt: string;
   translations?: Record<string, Partial<Event>>;

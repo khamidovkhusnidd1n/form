@@ -35,13 +35,29 @@ const EMPTY_EVENT: Partial<Event> = {
 
 export default function EventsAdminPage() {
   const { t, language } = useTranslation();
-  const { events, addEvent, updateEvent, deleteEvent } = useData();
+  const { events, addEvent, updateEvent, deleteEvent, toggleEventRegistration } = useData();
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Partial<Event>>(EMPTY_EVENT);
   const [activeTabLang, setActiveTabLang] = useState<Language>('uz');
   const [isNew, setIsNew] = useState(true);
   const [deleteId, setDeleteId] = useState<number | null>(null);
+  const [togglingId, setTogglingId] = useState<number | null>(null);
+
+  const handleToggleRegistration = async (event: Event) => {
+    if (!toggleEventRegistration) return;
+    setTogglingId(event.id);
+    const newStatus = !event.registrationEnabled;
+    try {
+      await toggleEventRegistration(event.id, newStatus);
+      toast.success(t('eventsAdmin.toggleSuccess'));
+    } catch {
+      toast.error(t('common.error'));
+    } finally {
+      setTogglingId(null);
+    }
+  };
+
   const [autoTranslating, setAutoTranslating] = useState(false);
   const [addingDefaultPartners, setAddingDefaultPartners] = useState(false);
 
@@ -206,6 +222,34 @@ export default function EventsAdminPage() {
                   </td>
                   <td className="px-4 py-4"><EventTypeBadge type={event.type} /></td>
                   <td className="px-4 py-4"><EventStatusBadge status={event.status} /></td>
+                  <td className="px-4 py-4">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleRegistration(rawEvent)}
+                      disabled={togglingId === rawEvent.id}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all shadow-sm cursor-pointer ${
+                        rawEvent.registrationEnabled && isEventRegistrationOpen(rawEvent)
+                          ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-300'
+                          : !rawEvent.registrationEnabled
+                          ? 'bg-red-50 text-red-700 hover:bg-red-100 border border-red-300'
+                          : 'bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-300'
+                      }`}
+                      title={rawEvent.registrationEnabled ? "Qabulni yopish (Nofaol qilish)" : "Qabulni ochish (Faol qilish)"}
+                    >
+                      <span className={`w-2 h-2 rounded-full ${
+                        rawEvent.registrationEnabled && isEventRegistrationOpen(rawEvent)
+                          ? 'bg-emerald-500 animate-pulse'
+                          : !rawEvent.registrationEnabled
+                          ? 'bg-red-500'
+                          : 'bg-amber-500'
+                      }`} />
+                      {rawEvent.registrationEnabled && isEventRegistrationOpen(rawEvent)
+                        ? t('eventsAdmin.regActive')
+                        : !rawEvent.registrationEnabled
+                        ? t('eventsAdmin.regPassive')
+                        : t('eventsAdmin.deadlinePassed')}
+                    </button>
+                  </td>
                   <td className="px-4 py-4 text-slate-600 text-xs">{formatDate(event.startDate, language)}</td>
                   <td className="px-4 py-4 text-slate-600 text-xs">{formatDate(event.registrationDeadline, language)}</td>
                   <td className="px-4 py-4">

@@ -220,3 +220,34 @@ export function getLocalizedRegions(lang: Language = 'uz') {
 }
 
 export const UZBEKISTAN_REGIONS = UZBEKISTAN_REGIONS_TRANSLATIONS.uz;
+
+export function isEventRegistrationOpen(event?: {
+  registrationEnabled?: boolean;
+  registrationDeadline?: string;
+  isRegistrationOpen?: boolean;
+  status?: string;
+}): boolean {
+  if (!event) return false;
+  if (event.registrationEnabled === false) return false;
+  if (event.status === 'completed') return false;
+
+  // If backend explicitly marked registration as not open
+  if (typeof event.isRegistrationOpen === 'boolean' && !event.isRegistrationOpen) {
+    return false;
+  }
+
+  // Check deadline against Tashkent time
+  if (event.registrationDeadline) {
+    try {
+      const todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Tashkent' });
+      const deadlineStr = event.registrationDeadline.split('T')[0];
+      if (deadlineStr < todayStr) {
+        return false;
+      }
+    } catch {
+      // fallback
+    }
+  }
+
+  return true;
+}

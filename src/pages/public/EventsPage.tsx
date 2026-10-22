@@ -5,7 +5,7 @@ import { Calendar, MapPin, Users, Clock, ArrowRight } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import { EventStatusBadge, EventTypeBadge } from '../../components/ui/Badge';
-import { formatDate } from '../../lib/utils';
+import { formatDate, isEventRegistrationOpen } from '../../lib/utils';
 import type { EventStatus } from '../../types';
 import { useTranslation } from '../../i18n';
 import { useData } from '../../store/dataStore';
@@ -95,10 +95,14 @@ export default function EventsPage() {
                     <Link to={`/events/${event.id}`} className="flex-1">
                       <Button variant="outline" size="sm" className="w-full justify-center">{t('events.details')}</Button>
                     </Link>
-                    {event.registrationEnabled && (
+                    {isEventRegistrationOpen(event) ? (
                       <Link to={`/apply?event=${event.id}`} className="flex-1">
                         <Button size="sm" className="w-full justify-center">{t('events.apply')} <ArrowRight className="w-3.5 h-3.5" /></Button>
                       </Link>
+                    ) : (
+                      <Button size="sm" variant="secondary" disabled className="flex-1 justify-center opacity-60 cursor-not-allowed">
+                        {t('events.regClosed')}
+                      </Button>
                     )}
                   </div>
                 </div>
