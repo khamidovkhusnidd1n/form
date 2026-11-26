@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, ChevronDown, Globe, LogIn, UserCheck, LogOut, ShieldCheck } from 'lucide-react';
+import { Menu, X, ChevronDown, Globe, LogIn, UserCheck, LogOut } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useTranslation, LANGUAGE_LABELS, type Language } from '../../i18n';
 import { useAuth } from '../../store/authStore';
@@ -11,7 +11,6 @@ const NAV_LINKS = [
   { to: '/events', key: 'nav.events' },
   { to: '/apply', key: 'nav.apply' },
   { to: '/track', key: 'nav.track' },
-  { to: '/certificate-check', key: 'certCheck.title' },
   { to: '/faq', key: 'nav.faq' },
 ] as const;
 
@@ -25,16 +24,18 @@ export default function Navbar() {
   const { t, language, setLanguage } = useTranslation();
 
   return (
-    <nav className="sticky top-0 z-40 bg-white/90 backdrop-blur-xl border-b border-slate-200/70 shadow-xs">
+    <nav className="sticky top-0 z-40 bg-white/95 backdrop-blur-xl border-b border-slate-200/70 shadow-xs">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="flex items-center justify-between min-h-[76px] sm:min-h-[82px] gap-3">
-          {/* Brand Logo */}
-          <Link to="/" className="flex items-center gap-3 min-w-0 py-2 group">
-            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-slate-50 border border-slate-200/70 p-1.5 flex items-center justify-center shrink-0 group-hover:border-blue-300 group-hover:bg-blue-50/40 transition-all shadow-2xs">
-              <img src={logoImage} alt="Logo" className="w-full h-full object-contain" />
-            </div>
-            <div className="hidden sm:block min-w-0">
-              <div className="text-[11px] sm:text-[12.5px] font-bold text-[#152c63] leading-[1.35] max-w-[240px] xl:max-w-[290px] tracking-tight">
+        <div className="flex items-center justify-between min-h-[78px] sm:min-h-[84px] gap-4 lg:gap-6">
+          {/* Brand Logo & Full Title */}
+          <Link to="/" className="flex items-center gap-3.5 flex-1 min-w-0 py-2 group">
+            <img
+              src={logoImage}
+              alt="Logo"
+              className="w-13 h-13 sm:w-15 sm:h-15 object-contain shrink-0"
+            />
+            <div className="hidden sm:block min-w-0 pr-2">
+              <div className="text-[11px] xl:text-[12px] font-bold text-[#152c63] leading-[1.35] max-w-[330px] xl:max-w-[400px]">
                 {t('brand.subtitle')}
               </div>
             </div>
@@ -49,7 +50,7 @@ export default function Navbar() {
                   key={link.to}
                   to={link.to}
                   className={cn(
-                    'px-3.5 py-2 text-[13px] font-semibold rounded-xl transition-all whitespace-nowrap',
+                    'px-3 py-2 text-[13px] font-semibold rounded-xl transition-all whitespace-nowrap',
                     active
                       ? 'bg-white text-[#1a56db] shadow-xs'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'

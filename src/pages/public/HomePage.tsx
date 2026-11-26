@@ -189,17 +189,9 @@ export default function HomePage() {
     <div className="min-h-screen bg-slate-50/60">
       {/* Modern Split Hero Section */}
       <section className="relative overflow-hidden bg-[#071330] text-white">
-        {/* Background Mesh & Subtle Grid */}
-        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1920&h=900&fit=crop&auto=format')] opacity-15 bg-cover bg-center mix-blend-luminosity" />
-        <div className="absolute inset-0 bg-gradient-to-br from-[#071330] via-[#0e245c]/95 to-[#1a56db]/90" />
-        <div
-          className="absolute inset-0 opacity-[0.07]"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)',
-            backgroundSize: '48px 48px',
-          }}
-        />
+        {/* Background Gradient */}
+        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1920&h=900&fit=crop&auto=format')] opacity-20 bg-cover bg-center" />
+        <div className="absolute inset-0 bg-gradient-to-br from-slate-900/90 via-[#0f2560]/90 to-[#1a56db]/85" />
         <div className="absolute -top-32 -right-32 w-[480px] h-[480px] rounded-full bg-sky-400/20 blur-3xl pointer-events-none" />
         <div className="absolute -bottom-32 -left-32 w-[450px] h-[450px] rounded-full bg-blue-600/30 blur-3xl pointer-events-none" />
 
@@ -290,17 +282,6 @@ export default function HomePage() {
               transition={{ delay: 0.2, duration: 0.6 }}
               className="lg:col-span-5 relative"
             >
-              {/* Floating Top Badge */}
-              <div className="hidden sm:flex items-center gap-3 bg-white/95 backdrop-blur-md text-slate-800 px-4 py-3 rounded-2xl shadow-xl border border-white/40 absolute -top-5 -left-4 z-20">
-                <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
-                  <ShieldCheck className="w-5 h-5" />
-                </div>
-                <div>
-                  <div className="text-xs font-bold text-slate-800">{copy.qrBadgeTitle}</div>
-                  <div className="text-[11px] text-slate-500">{copy.qrBadgeSub}</div>
-                </div>
-              </div>
-
               {/* Featured Event Glass Card */}
               <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-4 sm:p-5 shadow-2xl relative z-10">
                 {featuredEvent ? (
