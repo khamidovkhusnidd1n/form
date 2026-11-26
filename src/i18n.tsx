@@ -4,6 +4,25 @@ export type Language = 'uz' | 'ru' | 'en';
 
 export const translations = {
   uz: {
+    'common.home': 'Bosh sahifa',
+    'admin.exportExcel': 'Excel ga yuklab olish',
+    'admin.changeStatus': 'Statusni o\'zgartirish',
+    'cabinet.title': 'Mening kabinetim',
+    'cabinet.subtitle': 'Yuborilgan arizalaringiz holati, tahrirlash va sertifikatlarni yuklab olish bo\'limi',
+    'cabinet.loading': 'Arizalar yuklanmoqda...',
+    'cabinet.emptyTitle': 'Hali arizalar yo\'q',
+    'cabinet.emptyDesc': 'Siz hali hech qanday tadbir uchun ariza yubormagansiz.',
+    'cabinet.viewEvents': 'Tadbirlarni ko\'rish',
+    'cabinet.adminChat': 'Admindan xabar va muloqot',
+    'cabinet.yourReply': 'Sizning javobingiz',
+    'cabinet.replyPlaceholder': 'Adminga javob yozish...',
+    'cabinet.send': 'Jo\'natish',
+    'cabinet.replySent': 'Javob muvaffaqiyatli yuborildi',
+    'cabinet.submittedAt': 'Yuborilgan vaqt',
+    'cabinet.viewDoc': 'Yuklangan maqolani ko\'rish',
+    'cabinet.dropFile': 'Faylni tanlang yoki shu yerga tashlang',
+    'cabinet.fileTypesDoc': 'DOC, DOCX, PDF (Maks. 10MB)',
+
     'apply.noOpenEvents': 'Hozirda ariza qabul qilinayotgan faol tadbirlar mavjud emas.',
     'apply.eventClosed': 'Ushbu tadbirga ariza qabul qilish muddati yakunlangan yoki qabul yopilgan.',
     'apply.eventClosedDesc': 'Tadbirga ariza topshirish muddati yakunlangan. Iltimos, boshqa mavjud tadbirlarni ko\'ring.',
@@ -330,6 +349,25 @@ export const translations = {
     'cabinet.understood': 'Tushundim',
   },
 en: {
+    'common.home': 'Home',
+    'admin.exportExcel': 'Export to Excel',
+    'admin.changeStatus': 'Change Status',
+    'cabinet.title': 'My Cabinet',
+    'cabinet.subtitle': 'Track your submitted applications, edit details, and download certificates',
+    'cabinet.loading': 'Loading applications...',
+    'cabinet.emptyTitle': 'No applications yet',
+    'cabinet.emptyDesc': 'You have not submitted an application for any event yet.',
+    'cabinet.viewEvents': 'Browse Events',
+    'cabinet.adminChat': 'Message from Admin & Discussion',
+    'cabinet.yourReply': 'Your reply',
+    'cabinet.replyPlaceholder': 'Write a reply to admin...',
+    'cabinet.send': 'Send',
+    'cabinet.replySent': 'Reply sent successfully',
+    'cabinet.submittedAt': 'Submitted at',
+    'cabinet.viewDoc': 'View uploaded article',
+    'cabinet.dropFile': 'Select a file or drag and drop here',
+    'cabinet.fileTypesDoc': 'DOC, DOCX, PDF (Max 10MB)',
+
     'apply.noOpenEvents': 'There are currently no active events open for application.',
     'apply.eventClosed': 'The application deadline for this event has passed or registration is closed.',
     'apply.eventClosedDesc': 'The deadline for this event has passed. Please explore other available events.',
@@ -654,6 +692,25 @@ en: {
     'cabinet.understood': 'Understood',
   },
 ru: {
+    'common.home': 'Главная',
+    'admin.exportExcel': 'Скачать в Excel',
+    'admin.changeStatus': 'Изменить статус',
+    'cabinet.title': 'Мой кабинет',
+    'cabinet.subtitle': 'Отслеживание статуса заявок, редактирование и скачивание сертификатов',
+    'cabinet.loading': 'Загрузка заявок...',
+    'cabinet.emptyTitle': 'Заявок пока нет',
+    'cabinet.emptyDesc': 'Вы еще не подавали заявок ни на одно мероприятие.',
+    'cabinet.viewEvents': 'Посмотреть мероприятия',
+    'cabinet.adminChat': 'Сообщение от администратора',
+    'cabinet.yourReply': 'Ваш ответ',
+    'cabinet.replyPlaceholder': 'Написать ответ администратору...',
+    'cabinet.send': 'Отправить',
+    'cabinet.replySent': 'Ответ успешно отправлен',
+    'cabinet.submittedAt': 'Время подачи',
+    'cabinet.viewDoc': 'Просмотреть загруженную статью',
+    'cabinet.dropFile': 'Выберите файл или перетащите сюда',
+    'cabinet.fileTypesDoc': 'DOC, DOCX, PDF (Макс. 10МБ)',
+
     'apply.noOpenEvents': 'В настоящее время нет активных мероприятий для подачи заявок.',
     'apply.eventClosed': 'Срок подачи заявок на это мероприятие истек или прием закрыт.',
     'apply.eventClosedDesc': 'Срок приема заявок на это мероприятие завершен. Пожалуйста, ознакомьтесь с другими мероприятиями.',
@@ -977,7 +1034,7 @@ export type TranslationKey = keyof typeof translations.uz;
 const I18nContext = createContext<{
   language: Language;
   setLanguage: (language: Language) => void;
-  t: (key: string) => string;
+  t: (key: string, fallback?: string) => string;
 } | undefined>(undefined);
 
 function getInitialLanguage(): Language {
@@ -999,10 +1056,10 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const value = useMemo(() => ({
     language,
     setLanguage,
-    t: (key: string) => {
+    t: (key: string, fallback?: string) => {
       const langDict = translations[language] as Record<string, string>;
       const uzDict = translations.uz as Record<string, string>;
-      return langDict[key] ?? uzDict[key] ?? key;
+      return langDict[key] ?? uzDict[key] ?? fallback ?? key;
     },
   }), [language]);
 

@@ -1,26 +1,44 @@
+import { lazy, Suspense, type ReactNode } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import PublicLayout from '../components/layout/PublicLayout';
-import ParticipantLoginPage from '../pages/public/auth/LoginPage';
-import ParticipantRegisterPage from '../pages/public/auth/RegisterPage';
-import CertificateCheckPage from '../pages/public/CertificateCheckPage';
-import UserCabinet from '../pages/cabinet/UserCabinet';
 import AdminLayout from '../components/layout/AdminLayout';
 import ErrorElement from '../components/ui/ErrorElement';
 import HomePage from '../pages/public/HomePage';
-import EventsPage from '../pages/public/EventsPage';
-import EventDetailPage from '../pages/public/EventDetailPage';
-import ApplicationFormPage from '../pages/public/ApplicationFormPage';
-import TrackApplicationPage from '../pages/public/TrackApplicationPage';
-import FAQPage from '../pages/public/FAQPage';
-import LoginPage from '../pages/admin/LoginPage';
-import DashboardPage from '../pages/admin/DashboardPage';
-import ApplicationsPage from '../pages/admin/ApplicationsPage';
-import EventsAdminPage from '../pages/admin/EventsAdminPage';
-import FAQAdminPage from '../pages/admin/FAQAdminPage';
-import AdministratorsPage from '../pages/admin/AdministratorsPage';
-import SettingsAdminPage from '../pages/admin/SettingsAdminPage';
-import UpdatesPage from '../pages/admin/UpdatesPage';
-import CheckInPage from '../pages/admin/CheckInPage';
+
+const EventsPage = lazy(() => import('../pages/public/EventsPage'));
+const EventDetailPage = lazy(() => import('../pages/public/EventDetailPage'));
+const ApplicationFormPage = lazy(() => import('../pages/public/ApplicationFormPage'));
+const TrackApplicationPage = lazy(() => import('../pages/public/TrackApplicationPage'));
+const ParticipantLoginPage = lazy(() => import('../pages/public/auth/LoginPage'));
+const ParticipantRegisterPage = lazy(() => import('../pages/public/auth/RegisterPage'));
+const CertificateCheckPage = lazy(() => import('../pages/public/CertificateCheckPage'));
+const UserCabinet = lazy(() => import('../pages/cabinet/UserCabinet'));
+const FAQPage = lazy(() => import('../pages/public/FAQPage'));
+
+const LoginPage = lazy(() => import('../pages/admin/LoginPage'));
+const DashboardPage = lazy(() => import('../pages/admin/DashboardPage'));
+const ApplicationsPage = lazy(() => import('../pages/admin/ApplicationsPage'));
+const EventsAdminPage = lazy(() => import('../pages/admin/EventsAdminPage'));
+const FAQAdminPage = lazy(() => import('../pages/admin/FAQAdminPage'));
+const AdministratorsPage = lazy(() => import('../pages/admin/AdministratorsPage'));
+const SettingsAdminPage = lazy(() => import('../pages/admin/SettingsAdminPage'));
+const UpdatesPage = lazy(() => import('../pages/admin/UpdatesPage'));
+const CheckInPage = lazy(() => import('../pages/admin/CheckInPage'));
+
+function PageLoader({ children }: { children: ReactNode }) {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-[60vh] flex flex-col items-center justify-center p-8">
+          <div className="w-10 h-10 border-4 border-[#1a56db]/20 border-t-[#1a56db] rounded-full animate-spin mb-3" />
+          <p className="text-xs font-medium text-slate-400 tracking-wide uppercase">Yuklanmoqda...</p>
+        </div>
+      }
+    >
+      {children}
+    </Suspense>
+  );
+}
 
 export const router = createBrowserRouter([
   {
@@ -29,33 +47,33 @@ export const router = createBrowserRouter([
     errorElement: <ErrorElement />,
     children: [
       { index: true, element: <HomePage /> },
-      { path: 'events', element: <EventsPage /> },
-      { path: 'events/:id', element: <EventDetailPage /> },
-      { path: 'apply', element: <ApplicationFormPage /> },
-      { path: 'track', element: <TrackApplicationPage /> },
-      { path: 'login', element: <ParticipantLoginPage /> },
-      { path: 'register', element: <ParticipantRegisterPage /> },
-      { path: 'certificate-check', element: <CertificateCheckPage /> },
-      { path: 'certificate/verify/:token', element: <CertificateCheckPage /> },
-      { path: 'cabinet', element: <UserCabinet /> },
-      { path: 'faq', element: <FAQPage /> },
+      { path: 'events', element: <PageLoader><EventsPage /></PageLoader> },
+      { path: 'events/:id', element: <PageLoader><EventDetailPage /></PageLoader> },
+      { path: 'apply', element: <PageLoader><ApplicationFormPage /></PageLoader> },
+      { path: 'track', element: <PageLoader><TrackApplicationPage /></PageLoader> },
+      { path: 'login', element: <PageLoader><ParticipantLoginPage /></PageLoader> },
+      { path: 'register', element: <PageLoader><ParticipantRegisterPage /></PageLoader> },
+      { path: 'certificate-check', element: <PageLoader><CertificateCheckPage /></PageLoader> },
+      { path: 'certificate/verify/:token', element: <PageLoader><CertificateCheckPage /></PageLoader> },
+      { path: 'cabinet', element: <PageLoader><UserCabinet /></PageLoader> },
+      { path: 'faq', element: <PageLoader><FAQPage /></PageLoader> },
     ],
   },
-  { path: '/admin/login', element: <LoginPage /> },
+  { path: '/admin/login', element: <PageLoader><LoginPage /></PageLoader> },
   {
     path: '/admin',
     element: <AdminLayout />,
     errorElement: <ErrorElement />,
     children: [
-      { index: true, element: <DashboardPage /> },
+      { index: true, element: <PageLoader><DashboardPage /></PageLoader> },
       { path: 'dashboard', element: <Navigate to="/admin" replace /> },
-      { path: 'applications', element: <ApplicationsPage /> },
-      { path: 'events', element: <EventsAdminPage /> },
-      { path: 'faq', element: <FAQAdminPage /> },
-      { path: 'administrators', element: <AdministratorsPage /> },
-      { path: 'settings', element: <SettingsAdminPage /> },
-      { path: 'updates', element: <UpdatesPage /> },
-      { path: 'check-in/:id', element: <CheckInPage /> },
+      { path: 'applications', element: <PageLoader><ApplicationsPage /></PageLoader> },
+      { path: 'events', element: <PageLoader><EventsAdminPage /></PageLoader> },
+      { path: 'faq', element: <PageLoader><FAQAdminPage /></PageLoader> },
+      { path: 'administrators', element: <PageLoader><AdministratorsPage /></PageLoader> },
+      { path: 'settings', element: <PageLoader><SettingsAdminPage /></PageLoader> },
+      { path: 'updates', element: <PageLoader><UpdatesPage /></PageLoader> },
+      { path: 'check-in/:id', element: <PageLoader><CheckInPage /></PageLoader> },
       { path: '*', element: <Navigate to="/admin" replace /> },
     ],
   },

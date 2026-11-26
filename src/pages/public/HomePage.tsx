@@ -1,11 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, useInView } from 'framer-motion';
-import { ArrowRight, Search, Award, Globe, FileText, Users, Calendar, ChevronRight, Star } from 'lucide-react';
+import { ArrowRight, Search, Award, Globe, FileText, Users, Calendar, ChevronRight, Star, Clock } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import { EventStatusBadge, EventTypeBadge } from '../../components/ui/Badge';
-import { formatDate } from '../../lib/utils';
+import { formatDate, isEventRegistrationOpen } from '../../lib/utils';
 import { useTranslation } from '../../i18n';
 import { useData } from '../../store/dataStore';
 import { getTranslatedContent } from '../../lib/translationService';
@@ -152,7 +152,7 @@ export default function HomePage() {
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
               >
-                <Card hover className="overflow-hidden p-0">
+                <Card hover className="overflow-hidden p-0 h-full flex flex-col">
                   <div className="relative h-44 bg-slate-200 overflow-hidden">
                     <img src={event.bannerUrl} alt={event.title} className="w-full h-full object-cover" loading="lazy" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
@@ -161,18 +161,37 @@ export default function HomePage() {
                       <EventTypeBadge type={event.type} />
                     </div>
                   </div>
-                  <div className="p-5">
-                    <h3 className="font-semibold text-slate-800 leading-snug mb-2 line-clamp-2">{event.title}</h3>
-                    <p className="text-sm text-slate-500 mb-4 line-clamp-2">{event.shortDescription}</p>
-                    <div className="flex items-center justify-between text-xs text-slate-400 mb-4">
-                      <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />{formatDate(event.startDate, language)}</span>
-                      <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5" />{event.applicationsCount} {t('events.applications')}</span>
+                  <div className="p-5 flex flex-col flex-1">
+                    <h3 className="font-bold text-slate-800 leading-snug mb-2 line-clamp-2">{event.title}</h3>
+                    <p className="text-sm text-slate-500 mb-4 flex-1 line-clamp-2">{event.shortDescription}</p>
+                    <div className="space-y-1.5 text-xs text-slate-500 mb-4 pb-3 border-b border-slate-100">
+                      <div className="flex items-center justify-between">
+                        <span className="flex items-center gap-1.5"><Calendar className="w-3.5 h-3.5 text-[#1a56db]" />{formatDate(event.startDate, language)}</span>
+                        <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5 text-slate-400" />{event.applicationsCount} {t('events.applications')}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5 text-amber-600 font-medium">
+                        <Clock className="w-3.5 h-3.5" />
+                        <span>{t('events.deadline')}: {formatDate(event.registrationDeadline, language)}</span>
+                      </div>
                     </div>
-                    <Link to={`/events/${event.id}`}>
-                      <Button variant="secondary" size="sm" className="w-full justify-center">
-                        {t('home.viewDetails')} <ArrowRight className="w-3.5 h-3.5" />
-                      </Button>
-                    </Link>
+                    <div className="flex gap-2">
+                      <Link to={`/events/${event.id}`} className="flex-1">
+                        <Button variant="outline" size="sm" className="w-full justify-center">
+                          {t('home.viewDetails')}
+                        </Button>
+                      </Link>
+                      {isEventRegistrationOpen(event) ? (
+                        <Link to={`/apply?event=${event.id}`} className="flex-1">
+                          <Button size="sm" className="w-full justify-center">
+                            {t('events.apply')} <ArrowRight className="w-3.5 h-3.5" />
+                          </Button>
+                        </Link>
+                      ) : (
+                        <Button size="sm" variant="secondary" disabled className="flex-1 justify-center opacity-60 cursor-not-allowed">
+                          {t('events.regClosed')}
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 </Card>
               </motion.div>

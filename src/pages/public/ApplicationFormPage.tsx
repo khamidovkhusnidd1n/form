@@ -259,9 +259,9 @@ export default function ApplicationFormPage() {
             <p className="text-xs text-slate-400 mt-1">{t('apply.idNotice')}</p>
           </div>
           <div className="flex flex-col gap-3">
-            <a href={`/track?id=${successId}&phone=${encodeURIComponent(successPhone || '')}`}>
+            <Link to={`/track?id=${successId}`}>
               <Button className="w-full justify-center">{t('apply.trackBtn')}</Button>
-            </a>
+            </Link>
             <Button variant="ghost" onClick={() => { setSuccessId(null); setStep(1); }} className="w-full justify-center">
               {t('apply.newAppBtn')}
             </Button>
