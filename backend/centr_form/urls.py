@@ -1,6 +1,8 @@
 from django.urls import path, include, re_path
 from django.conf import settings
 from django.conf.urls.static import static
+from django.views.static import serve
+from .views import react_app_view, serve_frontend_asset
 
 urlpatterns = [
     path('api/v1/auth/', include('apps.accounts.urls')),
@@ -15,20 +17,11 @@ urlpatterns = [
     path('api/v1/common/', include('apps.common.urls')),
 ]
 
-from django.views.static import serve
-
 if settings.DEBUG:
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
 
-import os
-
 urlpatterns += [
     re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
-    re_path(r'^assets/(?P<path>.*)$', serve, {'document_root': os.path.join(settings.BASE_DIR, '..', 'assets')}),
-]
-
-from .views import react_app_view
-
-urlpatterns += [
+    re_path(r'^assets/(?P<path>.*)$', serve_frontend_asset),
     re_path(r'^(?!api/|media/|static/|assets/).*$', react_app_view),
 ]

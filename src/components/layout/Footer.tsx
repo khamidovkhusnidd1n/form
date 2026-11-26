@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
-import { GraduationCap, Phone, Mail, MapPin, ExternalLink } from 'lucide-react';
+import { Phone, Mail, MapPin } from 'lucide-react';
 import { useTranslation } from '../../i18n';
-import logoImage from '../../assets/logo_v2.png';
+import { logoBase64 as logoImage } from '../../assets/logo';
 
 export default function Footer() {
   const { t } = useTranslation();
@@ -11,28 +11,36 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
           <div className="lg:col-span-2">
-            <div className="flex items-center gap-2.5 mb-4 max-w-[80%]">
-              <img src={logoImage} alt="Logo" className="w-12 h-12 object-contain" />
+            <div className="flex items-center gap-3 mb-4 max-w-[85%]">
+              <div className="w-12 h-12 rounded-xl bg-white p-1.5 shrink-0 flex items-center justify-center shadow-sm">
+                <img src={logoImage} alt="Logo" className="w-full h-full object-contain" />
+              </div>
               <div>
-                <div className="text-[10px] sm:text-xs font-semibold text-slate-300 leading-tight whitespace-pre-wrap">{t('brand.subtitle')}</div>
+                <div className="text-xs font-semibold text-slate-200 leading-snug whitespace-pre-wrap">
+                  {t('brand.subtitle')}
+                </div>
               </div>
             </div>
-            <p className="text-sm text-slate-400 leading-relaxed max-w-sm">
-              {t('home.description')}
-            </p>
+            <p className="text-sm text-slate-400 leading-relaxed max-w-sm">{t('home.description')}</p>
           </div>
 
           <div>
             <h4 className="font-semibold text-white mb-4">{t('footer.quickLinks')}</h4>
             <ul className="space-y-2.5 text-sm">
-              {([
-                ['/', 'nav.home'],
-                ['/events', 'nav.events'],
-                ['/apply', 'nav.apply'],
-                ['/track', 'nav.track'],
-                ['/faq', 'nav.faq'],
-              ] as [string, string][]).map(([to, key]) => (
-                <li key={to}><Link to={to} className="hover:text-white transition-colors">{t(key)}</Link></li>
+              {(
+                [
+                  ['/', 'nav.home'],
+                  ['/events', 'nav.events'],
+                  ['/apply', 'nav.apply'],
+                  ['/track', 'nav.track'],
+                  ['/faq', 'nav.faq'],
+                ] as [string, string][]
+              ).map(([to, key]) => (
+                <li key={to}>
+                  <Link to={to} className="hover:text-white transition-colors">
+                    {t(key)}
+                  </Link>
+                </li>
               ))}
             </ul>
           </div>
