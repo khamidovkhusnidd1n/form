@@ -2,8 +2,9 @@
 deployment:
   tasks:
     - export DEPLOYPATH=/home/uzbamala/form.uzbamalaka.uz
-    - /bin/cp -R dist/* $DEPLOYPATH/
+    - /bin/rm -rf $DEPLOYPATH/assets $DEPLOYPATH/dist
+    - /bin/cp -Rf dist/* $DEPLOYPATH/
     - export BACKENDPATH=/home/uzbamala/form.uzbamalaka.uz/backend
-    - /bin/cp -R backend/* $BACKENDPATH/
+    - /bin/cp -Rf backend/* $BACKENDPATH/
     - mkdir -p $BACKENDPATH/tmp
     - touch $BACKENDPATH/tmp/restart.txt
